@@ -46,6 +46,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{ background: #fff; border: non
 .teste {{ background: #F7F6FF; border-radius: 8px; padding: .55rem .8rem; margin-top: .2rem; }}
 .teste .veredito {{ font-weight: 700; color: {PRIMARIA}; }}
 .teste .nums {{ font-size: .86rem; color: {ESCURO}; margin-top: .15rem; }}
+.hip {{ font-size: .86rem; color: {ESCURO}; border-left: 3px solid {PRIMARIA}; padding: .1rem .6rem; margin: .3rem 0 .4rem; }}
 .passo {{ display: flex; gap: .7rem; margin-bottom: .55rem; }}
 .passo .num {{ flex: none; width: 1.7rem; height: 1.7rem; border-radius: 50%; background: #EEEDFE; color: {PRIMARIA};
   font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: .85rem; }}
@@ -59,6 +60,10 @@ table.desvios th {{ text-align: left; font-weight: 600; color: {ESCURO}; backgro
 table.desvios td {{ border-bottom: 1px solid {BORDA}; padding: .45rem .6rem; vertical-align: top; color: {TEXTO}; }}
 table.desvios td:first-child {{ font-weight: 600; color: {ESCURO}; white-space: nowrap; }}
 div[data-testid="stMultiSelect"] label {{ display: none; }}
+details.faq {{ border-bottom: 1px solid {BORDA}; padding: .5rem 0; }}
+details.faq summary {{ cursor: pointer; font-weight: 600; color: {ESCURO}; font-size: .9rem; }}
+details.faq summary::marker {{ color: {PRIMARIA}; }}
+details.faq p {{ margin-top: .4rem; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -96,6 +101,11 @@ def kpi(col, valor, rotulo, cor, sigla):
         st.markdown(f'<div class="kpi"><div class="bola" style="background:{cor}">{sigla}</div>'
                     f'<div><div class="valor">{valor}</div><div class="rotulo">{rotulo}</div></div></div>',
                     unsafe_allow_html=True)
+
+
+def hipoteses(h0, h1):
+    st.markdown(f'<div class="hip"><b>H0:</b> {h0}<br><b>H1:</b> {h1}'
+                '</div>', unsafe_allow_html=True)
 
 
 def bloco_teste(t, n):
@@ -136,8 +146,9 @@ if f_porte:
 n = len(dados)
 recorte = f" no recorte ({n} de {len(validas)})" if n != len(validas) else ""
 
-aba_sobre, aba_amostra, aba_qp1, aba_qp2, aba_metodo = st.tabs(
-    ["O survey", "Amostra", "QP1: métricas usadas", "QP2: efeitos adversos", "Metodologia e desvios"])
+aba_sobre, aba_amostra, aba_qp1, aba_qp2, aba_metodo, aba_faq = st.tabs(
+    ["O survey", "Amostra", "QP1: métricas usadas", "QP2: efeitos adversos", "Metodologia e desvios",
+     "Perguntas frequentes"])
 
 q1 = q2 = None
 if n < MINIMO:
@@ -324,7 +335,9 @@ if q1 is not None:
                     layout(fig, 270, margin=dict(l=4, r=4, t=4, b=30))
                     mostrar(fig)
                 nota("Porcentagem de quem usa pelo menos uma métrica DORA: frequência de deploy, lead time, taxa "
-                     "de falha de mudança ou MTTR. H0: a adoção independe do porte.")
+                     "de falha de mudança ou MTTR.")
+                hipoteses("a proporção de quem usa DORA é a mesma até 249 e com 250+ funcionários.",
+                          "a proporção é diferente entre os dois portes.")
                 bloco_teste(q1, n)
 
 # ---------- QP2 ----------
@@ -382,13 +395,15 @@ if q2 is not None:
                         fig.add_box(y=v, name=f"{g} (n = {len(v)})", boxpoints="all", jitter=0.45, pointpos=0,
                                     marker=dict(color=c, size=9, opacity=0.85), line=dict(color=c, width=1.5),
                                     fillcolor="rgba(0,0,0,0)")
-                layout(fig, 300, yaxis=dict(range=[0.8, 5.2], tickvals=[1, 2, 3, 4, 5],
+                layout(fig, 225, yaxis=dict(range=[0.8, 5.2], tickvals=[1, 2, 3, 4, 5],
                                             ticktext=["1 discordo", "2", "3 neutro", "4", "5 concordo"]))
                 mostrar(fig)
                 if "n_sim" in q2:
-                    nota(f'Escore M3: média de EA1 a EA4. Mediana Sim {br(q2["med_sim"])}, Não {br(q2["med_nao"])}. '
-                         f'"Não sei" ({q2["nao_sei"]}) aparece, mas fica fora do teste. r &gt; 0 indica escores '
-                         'maiores no grupo Sim. H0: M3 igual nos dois grupos.')
+                    nota(f'<b>Efeito adverso</b>: efeito indesejado das métricas (ajustar o trabalho ao número, pressão, '
+                         f'comparação injusta, tarefas deixadas de lado). M3 = média de EA1 a EA4. Mediana Sim '
+                         f'{br(q2["med_sim"])}, Não {br(q2["med_nao"])}; "Não sei" ({q2["nao_sei"]}) fica fora do teste.')
+                hipoteses("M3 tem a mesma distribuição nos grupos Sim e Não de U4.",
+                          "M3 difere entre os grupos (r &gt; 0 indica escores maiores no Sim).")
                 bloco_teste(q2, n)
 
 # ---------- Metodologia ----------
@@ -434,3 +449,89 @@ with aba_metodo:
                  "ficam fora da QP2."),
             ]:
                 st.markdown(f'<p class="nota ref"><b>{t}.</b> {texto}</p>', unsafe_allow_html=True)
+
+# ---------- Perguntas frequentes ----------
+with aba_faq:
+    # Sempre com a amostra completa, sem filtros, para bater com o relatório.
+    f1, f2 = a.teste_qp1(validas), a.teste_qp2(validas)
+    h1, h2 = a.holm([f1["p"], f2["p"]])
+    alfa_f = a.cronbach(validas[[c + "_n" for c in a.EA]])
+    nv = len(validas)
+
+    def pergunta(titulo_p, texto):
+        st.markdown(f'<details class="faq"><summary>{titulo_p}</summary><p class="nota">{texto}</p></details>',
+                    unsafe_allow_html=True)
+
+    e, d = st.columns(2)
+    with e:
+        with st.container(border=True, height=575):
+            titulo("Sobre os testes escolhidos")
+            pergunta("Por que Fisher na QP1, e não o χ² planejado?",
+                     "A QP1 cruza duas variáveis de sim ou não (porte até 249 ou 250+, usa ou não DORA), formando "
+                     "uma tabela 2×2. O χ² é o teste padrão para isso, mas só é confiável quando cada célula tem "
+                     "frequência esperada de pelo menos 5. Com as nossas respostas isso não aconteceu, e o próprio "
+                     "protocolo já previa trocar pelo teste exato de Fisher, que calcula o p-valor exato e funciona "
+                     "com amostras pequenas.")
+            pergunta("Por que Mann-Whitney na QP2, e não o teste t?",
+                     "O M3 vem de notas Likert de 1 a 5, que são ordinais: sabemos que 4 é mais que 3, mas não que a "
+                     "distância entre eles é igual à entre 1 e 2. Além disso, os grupos são pequenos "
+                     f"({f2['n_sim']} Sim e {f2['n_nao']} Não) e não dá para assumir distribuição normal. O "
+                     "Mann-Whitney compara os postos (a ordem) das respostas, sem essas suposições.")
+            pergunta("O que é o p-valor e por que α = 0,05?",
+                     "O p-valor é a chance de ver uma diferença igual ou maior que a observada se H0 fosse verdadeira. "
+                     "Se ficar abaixo de 0,05 (o nível combinado antes da coleta), rejeitamos H0. Os testes são "
+                     "bilaterais porque o protocolo não apostou em uma direção.")
+            pergunta("O que é a correção de Holm?",
+                     "Fizemos dois testes, um por QP. A cada teste a mais, cresce a chance de achar um resultado "
+                     "\"significativo\" só por acaso. Holm corrige isso: ordena os p-valores do menor para o maior, "
+                     "multiplica o menor por 2 e o seguinte por 1, sem deixar a ordem se inverter. Aqui, "
+                     f"QP2: {br(f2['p'], 3)} × 2 = {br(h2, 3)}; QP1: {br(f1['p'], 3)} continua {br(h1, 3)}. É menos "
+                     "conservador que Bonferroni, que multiplicaria os dois por 2.")
+            pergunta("O que são φ e r? Por que mostrar efeito além do p?",
+                     "O p-valor diz se a diferença pode ser acaso; o tamanho de efeito diz quão grande ela é, sem "
+                     "depender de n. φ (QP1) e r rank-bisserial (QP2) vão de 0 a 1 em módulo; pela referência de "
+                     "Cohen, cerca de 0,1 é pequeno, 0,3 médio e 0,5 grande. Obtivemos "
+                     f"φ = {br(f1['efeito'])} e r = {br(f2['efeito'])}: há alguma diferença, mas com {nv} respostas "
+                     "não dá para afirmar que ela não é acaso.")
+            pergunta("\"Não rejeita H0\" quer dizer que não há diferença?",
+                     "Não. Quer dizer que os dados não foram suficientes para mostrar a diferença. Com grupos pequenos "
+                     "o teste tem pouco poder e só detectaria efeitos grandes. Por isso os resultados são tratados "
+                     "como exploratórios.")
+    with d:
+        with st.container(border=True, height=575):
+            titulo("Sobre a validação e a leitura dos dados")
+            pergunta("Como garantimos que as respostas são válidas?",
+                     "Filtros na ordem do protocolo: consentimento (F1); aluno da disciplina fica de fora (F2); "
+                     "precisa atuar em desenvolvimento (F3); pelo menos 6 meses de experiência (P3); e a pergunta de "
+                     "atenção AT1, no meio da grade Likert, que pede para marcar 2. Quem marca outra coisa "
+                     "provavelmente respondeu sem ler. Por fim, removemos duplicatas exatas. "
+                     f"Resultado: {len(bruto)} recebidas e {nv} válidas (veja a aba Amostra).")
+            pergunta("O que é o α de Cronbach?",
+                     "Mede se as quatro frases de efeitos adversos (EA1 a EA4) andam juntas, ou seja, se faz sentido "
+                     "juntá-las em um escore único (M3). Vai até 1 e o protocolo aceitava a partir de 0,70. Deu "
+                     f"{br(alfa_f)}, e tirar qualquer item não chega a 0,70; por isso o M3 é relatado com ressalva.")
+            pergunta("Para que serviu o pré-teste?",
+                     "Antes da coleta, 3 profissionais responderam o formulário para medir o tempo (6,5 min em média) "
+                     "e ver se alguma pergunta era confusa. Nenhum item precisou ser reescrito; a dúvida em U4 "
+                     "(uso formal ou informal) ficou registrada como limitação.")
+            pergunta("O que são o intervalo de Wilson e a margem de erro?",
+                     "Cada barra da QP1 é uma proporção estimada com poucas respostas. O intervalo de Wilson mostra a "
+                     "faixa provável do valor real (95% de confiança) e funciona melhor que o intervalo comum quando "
+                     "n é pequeno ou a proporção está perto de 0% ou 100%. A margem de "
+                     f"±{br(100 * a.margem(nv), 1)} p.p. é o pior caso (proporção de 50%) para n = {nv}; com 50 "
+                     f"respostas seria ±{br(100 * a.margem(50), 1)} p.p.")
+            pergunta("Por que comparar a primeira e a segunda metade das respostas?",
+                     "É uma forma simples de estimar o viés de não resposta: quem responde mais tarde tende a se "
+                     "parecer mais com quem não respondeu. Se as duas metades forem parecidas, há menos sinal desse "
+                     "viés.")
+            pergunta('Por que "Não sei" em U4 fica fora da QP2?',
+                     "A QP2 compara quem sabe que a empresa usa métricas para avaliar pessoas com quem sabe que não "
+                     f"usa. \"Não sei\" ({f2['nao_sei']} respostas) não pertence a nenhum dos dois grupos; aparece "
+                     "no gráfico, mas não entra no teste.")
+            pergunta("Por que alguns filtros escondem os gráficos?",
+                     f"Recortes com menos de {MINIMO} respostas são ocultados para que ninguém seja reconhecido pelas "
+                     "respostas e porque estatística com 2 ou 3 pessoas não diz nada.")
+            pergunta("Como sabemos que os números do dashboard estão certos?",
+                     "O repositório tem testes automáticos (pytest) que conferem o funil de descartes contra a "
+                     "contagem manual, as fórmulas de Wilson, margem, Holm e Cronbach com valores conhecidos, e se o "
+                     "dashboard abre sem erro.")

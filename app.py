@@ -60,10 +60,10 @@ table.desvios th {{ text-align: left; font-weight: 600; color: {ESCURO}; backgro
 table.desvios td {{ border-bottom: 1px solid {BORDA}; padding: .3rem .6rem; vertical-align: top; color: {TEXTO}; }}
 table.desvios td:first-child {{ font-weight: 600; color: {ESCURO}; white-space: nowrap; }}
 div[data-testid="stMultiSelect"] label {{ display: none; }}
-.st-key-faq button {{ width: 46px; height: 46px; min-height: 0; border-radius: 50%; background: {PRIMARIA}; color: #fff;
-  border: none; box-shadow: 0 2px 8px rgba(0,0,0,.2); }}
-.st-key-faq button p {{ font-size: 1.3rem; font-weight: 700; }}
-.st-key-faq button:hover {{ background: #4840d6; color: #fff; }}
+.stTabs [data-baseweb="tab"]:last-of-type::before {{ content: "?"; display: inline-flex; align-items: center;
+  justify-content: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: {PRIMARIA}; color: #fff;
+  font-weight: 700; font-size: .8rem; margin-right: .45rem; }}
+.stTabs [data-baseweb="tab"][aria-selected="true"]:last-of-type::before {{ background: #fff; color: {PRIMARIA}; }}
 details.faq {{ border-bottom: 1px solid {BORDA}; padding: .5rem 0; }}
 details.faq summary {{ cursor: pointer; font-weight: 600; color: {ESCURO}; font-size: .9rem; }}
 details.faq summary::marker {{ color: {PRIMARIA}; }}
@@ -132,8 +132,7 @@ bruto = a.carregar(CSV)
 validas, funil = a.limpar(bruto)
 
 # ---------- cabeçalho com filtros ----------
-c_faq, c_tit, c_f1, c_f2, c_f3 = st.columns([0.12, 2.1, 1, 1, 1], vertical_alignment="center")
-abrir_faq = c_faq.button("?", key="faq", help="Perguntas frequentes")
+c_tit, c_f1, c_f2, c_f3 = st.columns([2.2, 1, 1, 1], vertical_alignment="center")
 with c_tit:
     st.markdown("<h1>Uso de métricas em times de software</h1>"
                 '<div class="sub">Survey pré-registrado, Medição e Experimentação em ES, PUC Minas 2026/2</div>', unsafe_allow_html=True)
@@ -151,8 +150,9 @@ if f_porte:
 n = len(dados)
 recorte = f" no recorte ({n} de {len(validas)})" if n != len(validas) else ""
 
-aba_sobre, aba_amostra, aba_qp1, aba_qp2, aba_metodo = st.tabs(
-    ["O survey", "Amostra", "QP1: métricas usadas", "QP2: efeitos adversos", "Metodologia, limitações e conclusão"])
+aba_sobre, aba_amostra, aba_qp1, aba_qp2, aba_metodo, aba_info = st.tabs(
+    ["O survey", "Amostra", "QP1: métricas usadas", "QP2: efeitos adversos", "Metodologia, limitações e conclusão",
+     "Outras informações"])
 
 q1 = q2 = None
 if n < MINIMO:
@@ -385,7 +385,7 @@ if q2 is not None:
                 layout(fig, 140, xaxis=dict(range=[0, 1]), yaxis=dict(autorange="reversed"))
                 mostrar(fig)
         with d:
-            with st.container(border=True, height=440):
+            with st.container(border=True, height=620):
                 titulo("Efeitos adversos por uso em avaliação individual")
                 grupos = {"Sim": VERMELHO, "Não": VERDE, "Não sei": CINZA}
                 fig = go.Figure()
@@ -395,7 +395,7 @@ if q2 is not None:
                         fig.add_box(y=v, name=f"{g} (n = {len(v)})", boxpoints="all", jitter=0.45, pointpos=0,
                                     marker=dict(color=c, size=9, opacity=0.85), line=dict(color=c, width=1.5),
                                     fillcolor="rgba(0,0,0,0)")
-                layout(fig, 170, yaxis=dict(range=[0.8, 5.2], tickvals=[1, 2, 3, 4, 5],
+                layout(fig, 330, yaxis=dict(range=[0.8, 5.2], tickvals=[1, 2, 3, 4, 5],
                                             ticktext=["1 discordo", "2", "3 neutro", "4", "5 concordo"]))
                 mostrar(fig)
                 if "n_sim" in q2:
@@ -404,11 +404,6 @@ if q2 is not None:
                 hipoteses("M3 tem a mesma distribuição nos grupos Sim e Não de U4.",
                           "M3 difere entre os grupos (r &gt; 0 indica escores maiores no Sim).")
                 bloco_teste(q2, n)
-            with st.container(border=True, height=165):
-                titulo(f"Margem de erro: ±{br(100 * a.margem(n), 1)} p.p. com {n} respostas")
-                nota(f"Cada porcentagem pode variar até esse tanto para mais ou para menos. Para reduzir o erro é "
-                     f"preciso aumentar a amostra: 50 respostas, ±{br(100 * a.margem(50), 1)} p.p.; 100, "
-                     f"±{br(100 * a.margem(100), 1)} p.p.; 385, ±{br(100 * a.margem(385), 1)} p.p.")
 
 # ---------- Metodologia ----------
 with aba_metodo:
@@ -483,8 +478,7 @@ with aba_metodo:
                  "documentados.")
 
 # ---------- Perguntas frequentes ----------
-@st.dialog("Perguntas frequentes", width="large")
-def faq():
+with aba_info:
     # Sempre com a amostra completa, sem filtros, para bater com o relatório.
     f1, f2 = a.teste_qp1(validas), a.teste_qp2(validas)
     h1, h2 = a.holm([f1["p"], f2["p"]])
@@ -497,7 +491,7 @@ def faq():
 
     e, d = st.columns(2)
     with e:
-        with st.container():
+        with st.container(border=True, height=575):
             titulo("Sobre os testes escolhidos")
             pergunta("Por que Fisher na QP1, e não o χ² planejado?",
                      "A QP1 cruza duas variáveis de sim ou não (porte até 249 ou 250+, usa ou não DORA), formando "
@@ -531,7 +525,7 @@ def faq():
                      "o teste tem pouco poder e só detectaria efeitos grandes. Por isso os resultados são tratados "
                      "como exploratórios.")
     with d:
-        with st.container():
+        with st.container(border=True, height=575):
             titulo("Sobre a validação e a leitura dos dados")
             pergunta("Como garantimos que as respostas são válidas?",
                      "Filtros na ordem do protocolo: consentimento (F1); aluno da disciplina fica de fora (F2); "
@@ -564,6 +558,3 @@ def faq():
                      "contagem manual, as fórmulas de Wilson, margem, Holm e Cronbach com valores conhecidos, e se o "
                      "dashboard abre sem erro.")
 
-
-if abrir_faq:
-    faq()

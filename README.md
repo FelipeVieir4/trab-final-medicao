@@ -21,4 +21,4 @@ Testes da limpeza e das estatísticas: `pytest`.
 - `app.py`: dashboard com as abas Amostra, QP1, QP2 e Metodologia e desvios.
 - `test_analise.py`: testes.
 
-Os arquivos `.csv` não vão para o GitHub: pelo protocolo, os dados brutos ficam só com o grupo.
+`data/respostas.csv` é a exportação do Forms. Ela fica no repositório para o dashboard publicado funcionar; as respostas não têm nome, e-mail, empresa nem texto aberto. Isso é um desvio do protocolo, registrado na aba Metodologia e desvios.

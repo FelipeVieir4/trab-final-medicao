@@ -410,6 +410,8 @@ with aba_metodo:
                 ("Confiabilidade", "α ≥ 0,70", f"α = {br(alfa_total)}",
                  "Nenhum item retirado leva α a 0,70; M3 relatado com ressalva."),
                 ("Teste da QP1", "χ² 2×2", teste_q1, "Previsto no protocolo para frequência esperada < 5."),
+                ("Armazenamento", "Planilha bruta só no Drive do grupo", "CSV público no GitHub",
+                 "Necessário para publicar o dashboard; não há nome, e-mail, empresa nem texto aberto."),
             ], columns=["Item", "Planejado", "Executado", "Por quê / efeito"])
             st.markdown(desvios.to_html(index=False, classes="desvios", border=0), unsafe_allow_html=True)
             st.write("")

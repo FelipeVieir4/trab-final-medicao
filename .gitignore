@@ -1,4 +1,5 @@
-# Respostas do survey: ficam fora do GitHub (protocolo, seção 6)
-*.csv
+# Cópias soltas da exportação na raiz; o dashboard usa data/respostas.csv
+/*.csv
+/Práticas de trabalho em times de software.csv/
 __pycache__/
 .pytest_cache/

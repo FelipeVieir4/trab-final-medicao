@@ -1,0 +1,4 @@
+# Respostas do survey: ficam fora do GitHub (protocolo, seção 6)
+*.csv
+__pycache__/
+.pytest_cache/

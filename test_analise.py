@@ -58,5 +58,7 @@ def test_testes_rodam_nos_dados(dados):
 
 def test_dashboard_roda_sem_erro():
     from streamlit.testing.v1 import AppTest
+    with open("app.py", encoding="utf-8") as f:
+        compile(f.read(), "app.py", "exec")  # o AppTest não acusa erro de sintaxe
     app = AppTest.from_file("app.py", default_timeout=60).run()
     assert not app.exception

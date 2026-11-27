@@ -56,10 +56,14 @@ div[data-testid="stVerticalBlockBorderWrapper"] {{ background: #fff; border: non
 .ref {{ margin-bottom: .5rem; }}
 .ref b {{ color: {ESCURO}; }}
 table.desvios {{ border-collapse: collapse; width: 100%; font-size: .86rem; }}
-table.desvios th {{ text-align: left; font-weight: 600; color: {ESCURO}; background: {FUNDO}; padding: .45rem .6rem; }}
-table.desvios td {{ border-bottom: 1px solid {BORDA}; padding: .45rem .6rem; vertical-align: top; color: {TEXTO}; }}
+table.desvios th {{ text-align: left; font-weight: 600; color: {ESCURO}; background: {FUNDO}; padding: .3rem .6rem; }}
+table.desvios td {{ border-bottom: 1px solid {BORDA}; padding: .3rem .6rem; vertical-align: top; color: {TEXTO}; }}
 table.desvios td:first-child {{ font-weight: 600; color: {ESCURO}; white-space: nowrap; }}
 div[data-testid="stMultiSelect"] label {{ display: none; }}
+.st-key-faq button {{ width: 46px; height: 46px; min-height: 0; border-radius: 50%; background: {PRIMARIA}; color: #fff;
+  border: none; box-shadow: 0 2px 8px rgba(0,0,0,.2); }}
+.st-key-faq button p {{ font-size: 1.3rem; font-weight: 700; }}
+.st-key-faq button:hover {{ background: #4840d6; color: #fff; }}
 details.faq {{ border-bottom: 1px solid {BORDA}; padding: .5rem 0; }}
 details.faq summary {{ cursor: pointer; font-weight: 600; color: {ESCURO}; font-size: .9rem; }}
 details.faq summary::marker {{ color: {PRIMARIA}; }}
@@ -128,7 +132,8 @@ bruto = a.carregar(CSV)
 validas, funil = a.limpar(bruto)
 
 # ---------- cabeçalho com filtros ----------
-c_tit, c_f1, c_f2, c_f3 = st.columns([2.2, 1, 1, 1], vertical_alignment="center")
+c_faq, c_tit, c_f1, c_f2, c_f3 = st.columns([0.12, 2.1, 1, 1, 1], vertical_alignment="center")
+abrir_faq = c_faq.button("?", key="faq", help="Perguntas frequentes")
 with c_tit:
     st.markdown("<h1>Uso de métricas em times de software</h1>"
                 '<div class="sub">Survey pré-registrado, Medição e Experimentação em ES, PUC Minas 2026/2</div>', unsafe_allow_html=True)
@@ -146,9 +151,8 @@ if f_porte:
 n = len(dados)
 recorte = f" no recorte ({n} de {len(validas)})" if n != len(validas) else ""
 
-aba_sobre, aba_amostra, aba_qp1, aba_qp2, aba_metodo, aba_faq = st.tabs(
-    ["O survey", "Amostra", "QP1: métricas usadas", "QP2: efeitos adversos", "Metodologia e desvios",
-     "Perguntas frequentes"])
+aba_sobre, aba_amostra, aba_qp1, aba_qp2, aba_metodo = st.tabs(
+    ["O survey", "Amostra", "QP1: métricas usadas", "QP2: efeitos adversos", "Metodologia, limitações e conclusão"])
 
 q1 = q2 = None
 if n < MINIMO:
@@ -166,23 +170,24 @@ else:
 with aba_sobre:
     e, m, d = st.columns([1.05, 1, 1.05])
     with e:
-        with st.container(border=True, height=560):
+        with st.container(border=True, height=630):
             titulo("Objetivo")
             nota("Caracterizar quais métricas os times de desenvolvimento usam de fato e quais efeitos adversos "
                  "os profissionais relatam, em empresas que atuam no Brasil (objetivo no modelo GQM).")
-            st.write("")
             titulo("Questões de pesquisa")
             nota("<b>QP1.</b> Quais métricas os times usam de fato? A adoção de métricas DORA muda com o porte da "
                  "empresa?<br>M1: uso de cada métrica. M2: uso de ao menos uma DORA, até 249 × 250+ funcionários.")
-            st.write("")
-            nota("<b>QP2.</b> Quem trabalha em empresas que usam métricas para avaliar o desempenho individual "
+            nota("<br><b>QP2.</b> Quem trabalha em empresas que usam métricas para avaliar o desempenho individual "
                  "relata mais efeitos adversos?<br>M3: média de EA1 a EA4, Sim × Não em U4.")
-            st.write("")
             titulo("Por que estudar isso")
             nota("Métricas ajudam a decidir, mas quando viram meta podem distorcer o trabalho (Lei de Goodhart). "
                  "Os levantamentos brasileiros recentes têm amostras pequenas ou só olham empresas grandes.")
+            titulo("O que são efeitos adversos")
+            nota("Consequências indesejadas das métricas. Duas são a Lei de Goodhart na prática (ajustar o "
+                 "trabalho ao número, EA1; deixar de lado o que não é medido, EA4) e duas afetam as pessoas "
+                 "(pressão ou ansiedade, EA2; comparação injusta, EA3).")
     with m:
-        with st.container(border=True, height=560):
+        with st.container(border=True, height=630):
             titulo("Como o questionário foi montado")
             nota("Google Forms, cerca de 5 minutos, sem pedir nome nem e-mail. As páginas aparecem nesta ordem:")
             st.write("")
@@ -203,7 +208,7 @@ with aba_sobre:
             nota(f'Pré-teste com 3 profissionais (6,5 min em média); nenhum item precisou ser reescrito. '
                  f'<a href="{FORMS}" target="_blank" style="color:{PRIMARIA}">Abrir o formulário</a>')
     with d:
-        with st.container(border=True, height=560):
+        with st.container(border=True, height=630):
             titulo("Público-alvo")
             nota("Quem trabalha hoje em times de desenvolvimento de empresas no Brasil (dev, QA, liderança, "
                  "produto, DevOps, gestão), com 6 meses ou mais de experiência. Alunos desta disciplina ficam de fora.")
@@ -262,16 +267,10 @@ if q1 is not None:
                                 line=dict(color=PRIMARIA, width=3, shape="spline"), marker=dict(size=6))
                 fig.add_hline(y=50, line=dict(color=VERMELHO, dash="dot"), annotation_text="mínimo exigido: 50",
                               annotation_position="top right", annotation_font=dict(size=11, color=VERMELHO))
-                layout(fig, 300, showlegend=True, legend=dict(orientation="h", y=-0.14, x=0),
+                layout(fig, 365, showlegend=True, legend=dict(orientation="h", y=-0.12, x=0),
                        yaxis=dict(range=[0, 55]))
                 fig.update_xaxes(tickformat="%d/%m", dtick=86400000 * 2, showgrid=False)
                 mostrar(fig)
-                ordenado = dados.sort_values("data_hora")
-                meio = len(ordenado) // 2
-                pri, seg = ordenado.iloc[:meio], ordenado.iloc[meio:]
-                nota(f"<b>Primeira × segunda metade das respostas</b> (aproximação da não resposta): usam DORA "
-                     f"{br(100 * pri['usa_dora'].mean(), 0)}% e {br(100 * seg['usa_dora'].mean(), 0)}%; mediana "
-                     f"de M3 {br(pri['M3'].median())} e {br(seg['M3'].median())} (n = {len(pri)} e {len(seg)}).")
         with d:
             with st.container(border=True, height=440):
                 titulo(f"Quem respondeu{recorte}")
@@ -300,18 +299,15 @@ if q1 is not None:
                 cor = [PRIMARIA if m in a.DORA else AZUL for m in uso["Métrica"]]
                 fig = go.Figure()
                 fig.add_bar(x=uso["%"], y=uso["Métrica"], orientation="h", marker_color=cor, width=0.55,
-                            error_x=dict(type="data", symmetric=False, array=uso["IC95% sup"] - uso["%"],
-                                         arrayminus=uso["%"] - uso["IC95% inf"], color=CINZA, thickness=1.2, width=3),
-                            customdata=uso[["n", "IC95% inf", "IC95% sup"]],
-                            hovertemplate="%{y}: %{x:.0f}% (n = %{customdata[0]}), IC 95% "
-                                          "%{customdata[1]:.0f}–%{customdata[2]:.0f}%<extra></extra>")
+                            customdata=uso["n"],
+                            hovertemplate="%{y}: %{x:.0f}% (%{customdata} de " + str(n) + ")<extra></extra>")
                 ref = uso.dropna(subset=["Menezes et al. (%)"])
                 fig.add_scatter(x=ref["Menezes et al. (%)"], y=ref["Métrica"], mode="markers",
                                 marker=dict(symbol="diamond", size=10, color=LARANJA, line=dict(width=1, color="#fff")),
                                 hovertemplate="Menezes et al. (2024): %{x:.0f}%<extra></extra>")
                 layout(fig, 465, xaxis=dict(range=[0, 100], ticksuffix="%", side="top"), bargap=0.3)
                 mostrar(fig)
-                nota(f'Barra: % dos respondentes, com IC 95% de Wilson. <b style="color:{PRIMARIA}">Roxo</b>: '
+                nota(f'Barra: % de quem disse que o time usa a métrica. <b style="color:{PRIMARIA}">Roxo</b>: '
                      f'métrica DORA. <b style="color:{LARANJA}">Losango</b>: Menezes et al. (2024), 145 '
                      'profissionais de empresas grandes, só para métricas equivalentes.')
         with d:
@@ -347,6 +343,7 @@ if q2 is not None:
         with e:
             with st.container(border=True, height=330):
                 titulo(f"Concordância com cada frase sobre o time{recorte}")
+                nota("<b>Efeitos adversos</b> são consequências indesejadas de usar métricas no time. Dois são a Lei de Goodhart na prática: ajustar o trabalho para melhorar o número (EA1) e deixar de lado o que não é medido (EA4). Os outros dois são efeitos sobre as pessoas: pressão ou ansiedade (EA2) e comparação injusta entre colegas (EA3).")
                 frases = {"EA1": "Ajustam o trabalho para melhorar o número", "EA2": "Métricas geram pressão ou ansiedade",
                           "EA3": "Comparam pessoas de forma injusta", "EA4": "Tarefas fora das métricas ficam de lado"}
                 rot = ["Discordo totalmente", "Discordo parcialmente", "Neutro", "Concordo parcialmente", "Concordo totalmente"]
@@ -363,16 +360,19 @@ if q2 is not None:
                                 customdata=pct[nivel], hovertemplate=rot[nivel - 1] + ": %{customdata:.0f}%<extra></extra>")
                     vistos.add(nivel)
                 fig.add_vline(x=0, line=dict(color=ESCURO, width=1))
-                layout(fig, 260, barmode="relative", showlegend=True,
-                       legend=dict(orientation="h", y=-0.2, x=0, font=dict(size=11)),
-                       xaxis=dict(range=[-100, 100], tickvals=[-100, -50, 0, 50, 100],
+                layout(fig, 200, barmode="relative", showlegend=True,
+                       legend=dict(orientation="h", y=0, yref="container", yanchor="bottom", x=0, font=dict(size=11)),
+                       margin=dict(l=4, r=8, t=22, b=48),
+                       xaxis=dict(side="top", range=[-100, 100], tickvals=[-100, -50, 0, 50, 100],
                                   ticktext=["100%", "50%", "0", "50%", "100%"]), yaxis=dict(autorange="reversed"))
                 mostrar(fig)
-            with st.container(border=True, height=235):
+            with st.container(border=True, height=275):
                 itens = dados[[c + "_n" for c in a.EA]]
                 alfa = a.cronbach(itens)
                 sem = a.cronbach_sem_item(itens)
                 titulo(f"Confiabilidade do construto: α de Cronbach = {br(alfa)}")
+                nota("Serve para medir se as quatro perguntas (EA1 a EA4) estão medindo a mesma coisa, "
+                     "ou seja, se faz sentido juntá-las na nota M3. Vai até 1; aceitamos a partir de 0,70.")
                 fig = go.Figure()
                 fig.add_vrect(x0=0.70, x1=1, fillcolor=VERDE, opacity=0.08, line_width=0,
                               annotation_text="aceito (≥ 0,70)", annotation_position="top left",
@@ -382,10 +382,10 @@ if q2 is not None:
                 fig.add_bar(x=valores, y=nomes, orientation="h", width=0.5,
                             marker_color=[CINZA] * len(sem) + [PRIMARIA], text=[br(v) for v in valores],
                             textposition="outside")
-                layout(fig, 170, xaxis=dict(range=[0, 1]), yaxis=dict(autorange="reversed"))
+                layout(fig, 140, xaxis=dict(range=[0, 1]), yaxis=dict(autorange="reversed"))
                 mostrar(fig)
         with d:
-            with st.container(border=True, height=575):
+            with st.container(border=True, height=440):
                 titulo("Efeitos adversos por uso em avaliação individual")
                 grupos = {"Sim": VERMELHO, "Não": VERDE, "Não sei": CINZA}
                 fig = go.Figure()
@@ -395,63 +395,96 @@ if q2 is not None:
                         fig.add_box(y=v, name=f"{g} (n = {len(v)})", boxpoints="all", jitter=0.45, pointpos=0,
                                     marker=dict(color=c, size=9, opacity=0.85), line=dict(color=c, width=1.5),
                                     fillcolor="rgba(0,0,0,0)")
-                layout(fig, 225, yaxis=dict(range=[0.8, 5.2], tickvals=[1, 2, 3, 4, 5],
+                layout(fig, 170, yaxis=dict(range=[0.8, 5.2], tickvals=[1, 2, 3, 4, 5],
                                             ticktext=["1 discordo", "2", "3 neutro", "4", "5 concordo"]))
                 mostrar(fig)
                 if "n_sim" in q2:
-                    nota(f'<b>Efeito adverso</b>: efeito indesejado das métricas (ajustar o trabalho ao número, pressão, '
-                         f'comparação injusta, tarefas deixadas de lado). M3 = média de EA1 a EA4. Mediana Sim '
+                    nota(f'M3 = média das notas de EA1 a EA4 (quanto maior, mais efeitos adversos percebidos). Mediana Sim '
                          f'{br(q2["med_sim"])}, Não {br(q2["med_nao"])}; "Não sei" ({q2["nao_sei"]}) fica fora do teste.')
                 hipoteses("M3 tem a mesma distribuição nos grupos Sim e Não de U4.",
                           "M3 difere entre os grupos (r &gt; 0 indica escores maiores no Sim).")
                 bloco_teste(q2, n)
+            with st.container(border=True, height=165):
+                titulo(f"Margem de erro: ±{br(100 * a.margem(n), 1)} p.p. com {n} respostas")
+                nota(f"Cada porcentagem pode variar até esse tanto para mais ou para menos. Para reduzir o erro é "
+                     f"preciso aumentar a amostra: 50 respostas, ±{br(100 * a.margem(50), 1)} p.p.; 100, "
+                     f"±{br(100 * a.margem(100), 1)} p.p.; 385, ±{br(100 * a.margem(385), 1)} p.p.")
 
 # ---------- Metodologia ----------
 with aba_metodo:
     inicio, fim = bruto["data_hora"].min(), bruto["data_hora"].max()
     alfa_total = a.cronbach(validas[[c + "_n" for c in a.EA]])
     teste_q1 = a.teste_qp1(validas).get("teste", "-").split(" (")[0]
-    e, d = st.columns([1.6, 1])
+    with st.container(border=True, height=278):
+        titulo("O que mudou em relação ao protocolo da Parte 1")
+        desvios = pd.DataFrame([
+            ("Tamanho da amostra", "Meta 100, mínimo 50 válidas", f"{len(validas)} válidas",
+             "Abaixo do mínimo; conclusões tratadas como exploratórias."),
+            ("Período de coleta", "14/11 a 21/11/2026", f"{inicio:%d/%m} a {fim:%d/%m/%Y}",
+             "Primeira resposta em 18/11 e respostas após 21/11; todas mantidas."),
+            ("Formato de P3", "Número em anos", "Parte em texto (ex.: 3 anos)",
+             "O número é extraído; nenhuma resposta perdida."),
+            ("Confiabilidade", "α ≥ 0,70", f"α = {br(alfa_total)}",
+             "Nenhum item retirado leva α a 0,70; M3 relatado com ressalva."),
+            ("Teste da QP1", "χ² 2×2", teste_q1, "Previsto no protocolo para frequência esperada < 5."),
+            ("Armazenamento", "Planilha bruta só no Drive do grupo", "CSV público no GitHub",
+             "Necessário para publicar o dashboard; não há nome, e-mail, empresa nem texto aberto."),
+        ], columns=["Item", "Planejado", "Executado", "Por quê / efeito"])
+        st.markdown(desvios.to_html(index=False, classes="desvios", border=0), unsafe_allow_html=True)
+    e, d = st.columns([1.75, 1])
     with e:
-        with st.container(border=True, height=575):
-            titulo("O que mudou em relação ao protocolo da Parte 1")
-            desvios = pd.DataFrame([
-                ("Tamanho da amostra", "Meta 100, mínimo 50 válidas", f"{len(validas)} válidas",
-                 "Abaixo do mínimo; conclusões tratadas como exploratórias."),
-                ("Período de coleta", "14/11 a 21/11/2026", f"{inicio:%d/%m} a {fim:%d/%m/%Y}",
-                 "Primeira resposta em 18/11 e respostas após 21/11; todas mantidas."),
-                ("Formato de P3", "Número em anos", "Parte em texto (ex.: 3 anos)",
-                 "O número é extraído; nenhuma resposta perdida."),
-                ("Confiabilidade", "α ≥ 0,70", f"α = {br(alfa_total)}",
-                 "Nenhum item retirado leva α a 0,70; M3 relatado com ressalva."),
-                ("Teste da QP1", "χ² 2×2", teste_q1, "Previsto no protocolo para frequência esperada < 5."),
-                ("Armazenamento", "Planilha bruta só no Drive do grupo", "CSV público no GitHub",
-                 "Necessário para publicar o dashboard; não há nome, e-mail, empresa nem texto aberto."),
-            ], columns=["Item", "Planejado", "Executado", "Por quê / efeito"])
-            st.markdown(desvios.to_html(index=False, classes="desvios", border=0), unsafe_allow_html=True)
-            st.write("")
-            titulo("Como os dados foram tratados")
-            nota("Fonte: exportação bruta do Google Forms (data/respostas.csv), lida direto pelo dashboard. "
-                 "Limpeza na ordem do protocolo; duplicata exata = mesmas respostas com horário diferente. "
-                 f"Testes: χ² ou Fisher com φ (QP1), Mann-Whitney com r (QP2), Holm nos dois. "
-                 f"Recortes com menos de {MINIMO} respostas ficam ocultos.")
-    with d:
-        with st.container(border=True, height=575):
+        with st.container(border=True, height=352):
             titulo("Limitações")
-            for t, texto in [
-                ("Não resposta e autosseleção", "Quem se interessa por métricas tende a responder mais. A aba "
-                 "Amostra compara a primeira e a segunda metade das respostas."),
-                ("Viés de rede", "A amostra vem da rede dos autores (canal de origem, P8) e não representa a "
-                 "população. A margem de erro é só uma aproximação."),
+            n_dev = int((validas["P2"] == "Dev").sum())
+            n_ns = int((validas["U4"] == "Não sei").sum())
+            itens = [
+                ("Amostra pequena", f"{len(validas)} respostas válidas, abaixo do mínimo de 50. A margem de erro "
+                 f"é de ±{br(100 * a.margem(len(validas)), 1)} p.p."),
                 ("Poder estatístico", "Com grupos pequenos, só efeitos grandes seriam detectados. Resultado não "
-                 "significativo não prova ausência de efeito."),
-                ('"Não sei" em U4', "O pré-teste já indicava dúvida entre uso formal e informal; essas respostas "
-                 "ficam fora da QP2."),
-            ]:
-                st.markdown(f'<p class="nota ref"><b>{t}.</b> {texto}</p>', unsafe_allow_html=True)
+                 "significativo não prova que o efeito não existe."),
+                ("Amostra por conveniência", "As respostas vêm da rede do grupo (LinkedIn, WhatsApp, amigos e "
+                 "repasse) e não representam todos os profissionais do Brasil."),
+                ("Autosseleção", "Quem se interessa por métricas tende a responder mais, o que pode inflar o uso "
+                 "de métricas e os efeitos relatados."),
+                ("Perfil concentrado", f"{n_dev} de {len(validas)} são desenvolvedores; a visão de gestão e produto "
+                 "está pouco representada."),
+                ("Construto", f"α de Cronbach de {br(alfa_total)}: as quatro frases medem a mesma coisa só em parte, "
+                 "então o M3 é um resumo imperfeito."),
+                ("Autorrelato", "As respostas são percepções das pessoas, não medições feitas nas empresas."),
+                ("Associação não é causa", "O survey é um retrato de um momento; mesmo uma diferença significativa "
+                 "não mostraria que avaliar por métricas causa os efeitos."),
+                ('"Não sei" em U4', f"{n_ns} pessoas não sabiam se são avaliadas por métricas e ficam fora da QP2; "
+                 "o pré-teste já indicava dúvida entre uso formal e informal."),
+            ]
+            colunas = st.columns(3)
+            for i, (t, texto) in enumerate(itens):
+                colunas[i // 3].markdown(f'<p class="nota ref"><b>{t}.</b> {texto}</p>', unsafe_allow_html=True)
+    with d:
+        with st.container(border=True, height=352):
+            # Conclusão sempre com a amostra completa, igual ao relatório.
+            c1, c2 = a.teste_qp1(validas), a.teste_qp2(validas)
+            ch1, ch2 = a.holm([c1["p"], c2["p"]])
+            top = a.uso_metricas(validas).head(3)
+            tab_c = c1["tabela"].reindex(["até 249", "250+"])
+            pct_c = (100 * tab_c["Usa DORA"] / tab_c.sum(axis=1)).round()
+            mais = ", ".join(f"{m} ({br(v, 0)}%)" for m, v in zip(top["Métrica"], top["%"]))
+            titulo("Conclusão")
+            nota(f"<b>QP1.</b> As métricas mais usadas são as do dia a dia: {mais}. As DORA aparecem menos. "
+                 f"Empresas com 250+ funcionários usam mais DORA ({br(pct_c['250+'], 0)}% contra "
+                 f"{br(pct_c['até 249'], 0)}%), mas a diferença é pequena (φ = {br(c1['efeito'])}) e não "
+                 f"significativa (p Holm = {br(ch1, 3)}).")
+            st.markdown('<div style="height:.4rem"></div>', unsafe_allow_html=True)
+            nota(f"<b>QP2.</b> Quem é avaliado individualmente por métricas relata mais efeitos adversos (mediana "
+                 f"de M3 {br(c2['med_sim'])} contra {br(c2['med_nao'])}), com efeito médio (r = {br(c2['efeito'])}), "
+                 f"também sem significância (p Holm = {br(ch2, 3)}).")
+            st.markdown('<div style="height:.4rem"></div>', unsafe_allow_html=True)
+            nota(f"Com {len(validas)} respostas, os resultados são indícios a confirmar com uma amostra maior, "
+                 "não conclusões. O processo, porém, seguiu o protocolo pré-registrado e todos os desvios estão "
+                 "documentados.")
 
 # ---------- Perguntas frequentes ----------
-with aba_faq:
+@st.dialog("Perguntas frequentes", width="large")
+def faq():
     # Sempre com a amostra completa, sem filtros, para bater com o relatório.
     f1, f2 = a.teste_qp1(validas), a.teste_qp2(validas)
     h1, h2 = a.holm([f1["p"], f2["p"]])
@@ -464,7 +497,7 @@ with aba_faq:
 
     e, d = st.columns(2)
     with e:
-        with st.container(border=True, height=575):
+        with st.container():
             titulo("Sobre os testes escolhidos")
             pergunta("Por que Fisher na QP1, e não o χ² planejado?",
                      "A QP1 cruza duas variáveis de sim ou não (porte até 249 ou 250+, usa ou não DORA), formando "
@@ -498,7 +531,7 @@ with aba_faq:
                      "o teste tem pouco poder e só detectaria efeitos grandes. Por isso os resultados são tratados "
                      "como exploratórios.")
     with d:
-        with st.container(border=True, height=575):
+        with st.container():
             titulo("Sobre a validação e a leitura dos dados")
             pergunta("Como garantimos que as respostas são válidas?",
                      "Filtros na ordem do protocolo: consentimento (F1); aluno da disciplina fica de fora (F2); "
@@ -514,16 +547,11 @@ with aba_faq:
                      "Antes da coleta, 3 profissionais responderam o formulário para medir o tempo (6,5 min em média) "
                      "e ver se alguma pergunta era confusa. Nenhum item precisou ser reescrito; a dúvida em U4 "
                      "(uso formal ou informal) ficou registrada como limitação.")
-            pergunta("O que são o intervalo de Wilson e a margem de erro?",
-                     "Cada barra da QP1 é uma proporção estimada com poucas respostas. O intervalo de Wilson mostra a "
-                     "faixa provável do valor real (95% de confiança) e funciona melhor que o intervalo comum quando "
-                     "n é pequeno ou a proporção está perto de 0% ou 100%. A margem de "
+            pergunta("O que é a margem de erro?",
+                     "Cada porcentagem do dashboard é estimada com poucas respostas, então o valor real pode ser "
+                     "diferente. A margem de "
                      f"±{br(100 * a.margem(nv), 1)} p.p. é o pior caso (proporção de 50%) para n = {nv}; com 50 "
                      f"respostas seria ±{br(100 * a.margem(50), 1)} p.p.")
-            pergunta("Por que comparar a primeira e a segunda metade das respostas?",
-                     "É uma forma simples de estimar o viés de não resposta: quem responde mais tarde tende a se "
-                     "parecer mais com quem não respondeu. Se as duas metades forem parecidas, há menos sinal desse "
-                     "viés.")
             pergunta('Por que "Não sei" em U4 fica fora da QP2?',
                      "A QP2 compara quem sabe que a empresa usa métricas para avaliar pessoas com quem sabe que não "
                      f"usa. \"Não sei\" ({f2['nao_sei']} respostas) não pertence a nenhum dos dois grupos; aparece "
@@ -535,3 +563,7 @@ with aba_faq:
                      "O repositório tem testes automáticos (pytest) que conferem o funil de descartes contra a "
                      "contagem manual, as fórmulas de Wilson, margem, Holm e Cronbach com valores conhecidos, e se o "
                      "dashboard abre sem erro.")
+
+
+if abrir_faq:
+    faq()
